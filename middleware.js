@@ -1,5 +1,3 @@
-import { NextResponse } from 'next/server';
-
 const BAD_USER_AGENTS = [
   'sqlmap',
   'nikto',
@@ -19,29 +17,25 @@ const BAD_USER_AGENTS = [
   'masscan'
 ];
 
-export function middleware(req) {
-  const userAgent = (req.headers.get('user-agent') || '').toLowerCase();
-  const honeypotHeader = req.headers.get('x-honeypot-check');
+export default function middleware(request) {
+  const userAgent = (request.headers.get('user-agent') || '').toLowerCase();
+  const honeypotHeader = request.headers.get('x-honeypot-check');
 
-  // 1. Block known malicious scanner & scraper User-Agents
+  // 1. Block known scanner & scraper User-Agents
   if (BAD_USER_AGENTS.some(bot => userAgent.includes(bot))) {
-    return new NextResponse(JSON.stringify({ error: 'Access Denied' }), {
+    return new Response(JSON.stringify({ error: 'Access Denied' }), {
       status: 403,
       headers: { 'Content-Type': 'application/json' }
     });
   }
 
-  // 2. Honeypot check for automated bot traffic
+  // 2. Honeypot header check for automated bot requests
   if (honeypotHeader && honeypotHeader === 'true') {
-    return new NextResponse(JSON.stringify({ error: 'Forbidden' }), {
+    return new Response(JSON.stringify({ error: 'Forbidden' }), {
       status: 403,
       headers: { 'Content-Type': 'application/json' }
     });
   }
-
-  // Pass allowed traffic through
-  const response = NextResponse.next();
-  return response;
 }
 
 export const config = {
