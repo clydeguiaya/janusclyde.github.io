@@ -1,0 +1,10 @@
+{
+  "name": "janusclyde-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@upstash/ratelimit": "^1.2.1",
+    "@upstash/redis": "^1.34.3"
+  }
+}
